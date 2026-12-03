@@ -461,6 +461,44 @@ table.pt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;fon
 .pt.mnum td.mtot,.pt.mnum th.mtot{font-weight:800;border-left:1px solid #e5e8ee}
 .pt.mnum th.mtot{border-left:0;background:#2c3a5c}
 .pt.mnum tr.tot td.on{background:#dfe6ff}
+/* 国別・地域別（2026-12-03） */
+.ctgrid{display:grid;grid-template-columns:minmax(420px,1fr) 1.7fr;gap:12px;align-items:stretch}
+.ctdn{display:flex;align-items:center;gap:22px}
+.ctdn.m{gap:16px;margin-bottom:6px}
+.ctdn .big2{font-size:24px;font-weight:800;margin:2px 0 2px;letter-spacing:-.01em}
+.ctdn .lbl{font-size:12px;color:#6b7280;font-weight:600}
+.ctreg{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.ctreg .r{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.ctreg .r i{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.ctreg .r .n{flex:1 1 auto;min-width:78px;color:#1f2a44;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctreg .r .p{font-weight:800;font-variant-numeric:tabular-nums;color:#1f2a44;width:48px;text-align:right}
+.ctreg .r .a{color:#8a93a3;font-variant-numeric:tabular-nums;min-width:50px;text-align:right;white-space:nowrap}
+.ctdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
+.ctrooms{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 28px}
+.ctroom{padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.ctroom:hover{background:#f6f7fb}
+.ctroom.on{background:#eef2ff;border-color:#c5d0fa}
+.ctroom .t{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+.ctroom .t span{color:#8a93a3;font-size:12px;font-variant-numeric:tabular-nums}
+.ctroom .sb{display:flex;height:14px;border-radius:5px;overflow:hidden;background:#eef0f4;margin:6px 0 5px}
+.ctroom .sb i{display:block;height:100%}
+.ctroom .tc{font-size:11.5px;color:#6b7280}
+.ctroom .tc b{color:#1f2a44}
+.ctroom .uk{margin-left:8px;color:#a0a8b6}
+.ctsel{display:flex;gap:8px;margin:8px 0 2px}
+.ctsel .psel{flex:1;min-width:0;height:38px;font-size:14px;border-radius:10px}
+.ctlist{padding:6px 14px}
+.ctlist .ci{padding:10px 0;border-bottom:1px solid #f0f2f6}
+.ctlist .ci:last-of-type{border-bottom:0}
+.ctlist .l1{display:flex;align-items:center;font-size:14px}
+.ctlist .l1 .rk{width:22px;color:#a0a8b6;font-weight:700;font-size:12px}
+.ctlist .l1 .v{margin-left:auto;font-weight:800}
+.ctlist .l1 .v small{font-weight:600;color:#8a93a3;font-size:11px;margin-left:6px}
+.ctlist .bar{margin-top:6px}
+.ctlist .l2{font-size:11.5px;color:#8a93a3;margin-top:5px}
+.ctm1 .ctreg{margin-top:8px}
+.ctall{display:block;margin:10px auto 2px}
+@media (max-width:959px){.ctrooms{grid-template-columns:1fr;gap:4px}.ctroom{padding:8px 4px}}
 </style>
 </head>
 <body>
@@ -477,6 +515,7 @@ table.pt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;fon
   <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
   <button data-tab="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>予約</button>
   <button data-tab="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>損益</button>
+  <button data-tab="ctry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>国別</button>
   <button data-tab="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>レビュー</button>
   <button data-tab="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/></svg>シート</button>
   <div class="subnav" id="subnav"></div>
@@ -487,7 +526,7 @@ table.pt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;fon
 var PC = { page: 'dash', month: '', plMonth: '', fy: 0, mmetric: 'net', plKey: 'sales', rvRoom: '', rvStar: 'all', rvPeriod: 'all', rvKw: '', rvLimit: 40, calJump: '', sort: {} };
 var PV = null, pvLoading = null;
 var PAGES = [
-  ['売上', [['dash', 'ダッシュボード'], ['monthly', '月次・部屋別'], ['cal', '予約カレンダー']]],
+  ['売上', [['dash', 'ダッシュボード'], ['monthly', '月次・部屋別'], ['cal', '予約カレンダー'], ['ctry', '国別・地域別']]],
   ['損益', [['pl', '損益・部門別']]],
   ['レビュー', [['rvocc', 'レビューと稼働'], ['rvroom', 'レビュー・部屋別'], ['rvtext', 'レビュー・文面']]],
   ['値付け', [['flow', '料金と予約の流れ']]]
@@ -643,13 +682,13 @@ function renderPC() {
   Array.prototype.forEach.call(document.querySelectorAll('.pnav a'), function (a) { a.classList.toggle('on', a.getAttribute('data-p') === PC.page); });
   $('pfoot').innerHTML = 'データ取得 ' + esc(D.updated) + (PV ? '・' + esc(PV.updated) : '') + '<br><a id="pref">↻ 最新にする</a>';
   $('pref').onclick = function () { $('pfoot').innerHTML = '読み込み中…'; PV = null; pvLoading = null; load(true); };
-  var need = ['pl', 'rvocc', 'rvroom', 'rvtext'].indexOf(PC.page) >= 0;
+  var need = ['pl', 'rvocc', 'rvroom', 'rvtext', 'ctry'].indexOf(PC.page) >= 0;
   if (need && !PV) {
     $('pmain').innerHTML = '<div class="pload"><div class="spin"></div>読み込んでいます</div>';
     pcLoad().then(function () { renderPC(); }, function (e) { $('pmain').innerHTML = '<div class="pload">' + esc(e.message || e) + '<br>左下の「↻ 最新にする」を押してください</div>'; });
     return;
   }
-  ({ dash: pcDash, monthly: pcMonthly, cal: pcCal, pl: pcPL, flow: pcFlow, rvocc: pcRvOcc, rvroom: pcRvRoom, rvtext: pcRvText })[PC.page]();
+  ({ dash: pcDash, monthly: pcMonthly, cal: pcCal, ctry: pcCtry, pl: pcPL, flow: pcFlow, rvocc: pcRvOcc, rvroom: pcRvRoom, rvtext: pcRvText })[PC.page]();
   bindSort();
   if (!PV && !pvLoading) setTimeout(function () { pcLoad().then(null, function () {}); }, 800);
 }
@@ -1628,13 +1667,177 @@ function renderPL() {
   Array.prototype.forEach.call(document.querySelectorAll('.seg button[data-k]'), function (bt) { bt.onclick = function () { plKey = bt.getAttribute('data-k'); render(); }; });
 }
 
+/* ---------- 国別・地域別（2026-12-03 追加）：データは PV.ctry（予約×月×部門の手取り・国）。PC・スマホ共通の集計 ---------- */
+var CT = { period: 'all', dept: 'all', more: false };
+var REGION_COL = { '北米': '#5b7cfa', '東アジア': '#ff7a85', '東南アジア': '#2fbf98', '欧州': '#ffb547', 'オセアニア': '#a78bfa', '国内': '#4fb6e3', '南アジア': '#ff8f5a', '中南米': '#e96bb0', '中東・中央アジア・アフリカ': '#9bc53d', 'その他': '#b6bdc9', '不明': '#dde1e8' };
+function ctCol(r) { return REGION_COL[r] || '#b6bdc9'; }
+function ctMonths() { var s = {}; (PV.ctry.rows || []).forEach(function (r) { s[r[1]] = 1; }); return Object.keys(s).sort(); }
+function ctInPeriod(m, p) { p = p || CT.period; if (p === 'all') return true; if (p.indexOf('fy:') === 0) return fyOf(m) === +p.slice(3); return m === p.slice(2); }
+function ctPeriodLabel(p) { p = p || CT.period; if (p === 'all') return '全期間'; if (p.indexOf('fy:') === 0) return p.slice(3) + '年度'; return ymLabel(p.slice(2)); }
+/* 集計。opt.allDepts=true で部屋の絞り込みを無視 */
+function ctAgg(opt) {
+  opt = opt || {};
+  var C = PV.ctry, out = { total: 0, nights: 0, byC: {}, byR: {}, byM: {}, byD: {}, ids: {} };
+  var add = function (o, k, r) { var a = o[k] || (o[k] = { net: 0, nights: 0, ids: {}, g: {} }); a.net += r[4]; a.nights += r[5]; if (r[0]) { a.ids[r[0]] = 1; a.g[r[0]] = r[6] || 0; } return a; };
+  (C.rows || []).forEach(function (r) {
+    var inP = ctInPeriod(r[1]), inD = opt.allDepts || CT.dept === 'all' || String(r[2]) === String(CT.dept);
+    var cn = C.countries[r[3]] || ['不明', '不明'], reg = cn[1];
+    if (inD && !opt.noMonth) { var mm = out.byM[r[1]] || (out.byM[r[1]] = {}); mm[reg] = (mm[reg] || 0) + r[4]; }
+    if (!inP) return;
+    if (inP) { var dd = out.byD[r[2]] || (out.byD[r[2]] = { total: 0, reg: {}, c: {} }); dd.total += r[4]; dd.reg[reg] = (dd.reg[reg] || 0) + r[4]; dd.c[cn[0]] = (dd.c[cn[0]] || 0) + r[4]; }
+    if (!inD) return;
+    out.total += r[4]; out.nights += r[5];
+    add(out.byC, cn[0], r).reg = reg;
+    add(out.byR, reg, r);
+  });
+  var fin = function (o) { Object.keys(o).forEach(function (k) { var a = o[k], ids = Object.keys(a.ids); a.n = ids.length; a.guests = ids.length ? ids.reduce(function (s, i) { return s + (a.g[i] || 0); }, 0) / ids.length : 0; a.adr = a.nights ? a.net / a.nights : 0; a.len = ids.length ? a.nights / ids.length : 0; a.share = out.total ? a.net / out.total : 0; }); };
+  fin(out.byC); fin(out.byR);
+  var unk = (out.byR['不明'] || {}).net || 0, jp = (out.byC['日本'] || {}).net || 0, known = out.total - unk;
+  out.knownShare = out.total ? known / out.total : 0;
+  out.abroad = known ? (known - jp) / known : 0;
+  out.regions = (C.regions || []).filter(function (k) { return out.byR[k] && out.byR[k].net > 0; });
+  out.countries = Object.keys(out.byC).filter(function (k) { return k !== '不明' && out.byC[k].net > 0; }).sort(function (a, b) { return out.byC[b].net - out.byC[a].net; });
+  return out;
+}
+/* ドーナツ（地域別の手取りの割合） */
+function ctDonut(A, size) {
+  var R = 42, r0 = 27, cx = 50, cy = 50, a0 = -Math.PI / 2, s = '<svg viewBox="0 0 100 100" style="width:' + size + 'px;height:' + size + 'px;display:block">';
+  if (!A.total) return s + '<circle cx="50" cy="50" r="' + R + '" fill="#eef0f4"/></svg>';
+  A.regions.forEach(function (k) {
+    var v = A.byR[k].net / A.total; if (v <= 0) return;
+    var a1 = a0 + v * Math.PI * 2, big = v > 0.5 ? 1 : 0;
+    if (v > 0.9999) { s += '<circle cx="50" cy="50" r="' + ((R + r0) / 2) + '" fill="none" stroke="' + ctCol(k) + '" stroke-width="' + (R - r0) + '"/>'; a0 = a1; return; }
+    var p = function (a, rr) { return (cx + rr * Math.cos(a)).toFixed(2) + ' ' + (cy + rr * Math.sin(a)).toFixed(2); };
+    s += '<path d="M' + p(a0, R) + ' A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + p(a1, R) + ' L' + p(a1, r0) + ' A' + r0 + ' ' + r0 + ' 0 ' + big + ' 0 ' + p(a0, r0) + 'Z" fill="' + ctCol(k) + '" stroke="#fff" stroke-width="0.8"><title>' + esc(k + ' ' + (v * 100).toFixed(1) + '%（' + yen(A.byR[k].net) + '）') + '</title></path>';
+    a0 = a1;
+  });
+  s += '<text x="50" y="47" text-anchor="middle" font-size="7.5" fill="#8a93a3" font-weight="700">海外のお客さま</text><text x="50" y="60" text-anchor="middle" font-size="13" font-weight="800" fill="#1f2a44">' + Math.round(A.abroad * 100) + '%</text>';
+  return s + '</svg>';
+}
+function ctRegionList(A) {
+  return '<div class="ctreg">' + A.regions.map(function (k) {
+    var b = A.byR[k];
+    return '<div class="r"><i style="background:' + ctCol(k) + '"></i><span class="n">' + esc(k) + '</span><span class="p">' + (b.share * 100).toFixed(1) + '%</span><span class="a">' + man(b.net) + '</span></div>';
+  }).join('') + '</div>';
+}
+/* 部屋ごとの地域の割合（100%の横棒）。部屋をクリックで絞り込み */
+function ctRooms(A2) {
+  var C = PV.ctry, regs = C.regions || [];
+  var h = '<div class="ctrooms">';
+  C.depts.forEach(function (d, i) {
+    var x = A2.byD[i]; if (!x || x.total <= 0) return;
+    var top = Object.keys(x.c).filter(function (k) { return k !== '不明'; }).sort(function (a, b) { return x.c[b] - x.c[a]; }).slice(0, 3);
+    h += '<div class="ctroom' + (String(CT.dept) === String(i) ? ' on' : '') + '" data-d="' + i + '"><div class="t"><b>' + esc(dn(d).replace(/（[^）]*）$/, '')) + '</b><span>' + man(x.total) + '</span></div><div class="sb">';
+    regs.forEach(function (k) { var v = x.reg[k] || 0; if (v <= 0) return; h += '<i style="width:' + (v / x.total * 100) + '%;background:' + ctCol(k) + '" title="' + esc(k + ' ' + (v / x.total * 100).toFixed(1) + '%') + '"></i>'; });
+    h += '</div><div class="tc">' + top.map(function (k) { return esc(k) + ' <b>' + Math.round(x.c[k] / x.total * 100) + '%</b>'; }).join('・') + ((x.reg['不明'] || 0) / x.total > 0.2 ? '<span class="uk">不明 ' + Math.round(x.reg['不明'] / x.total * 100) + '%</span>' : '') + '</div></div>';
+  });
+  return h + '</div>';
+}
+function ctPeriodSel(id) {
+  var ms = ctMonths(), fys = {}; ms.forEach(function (m) { fys[fyOf(m)] = 1; });
+  var o = '<option value="all"' + (CT.period === 'all' ? ' selected' : '') + '>全期間</option><optgroup label="年度（7月〜翌6月）">';
+  Object.keys(fys).map(Number).sort(function (a, b) { return b - a; }).forEach(function (y) { o += '<option value="fy:' + y + '"' + (CT.period === 'fy:' + y ? ' selected' : '') + '>' + y + '年度</option>'; });
+  o += '</optgroup><optgroup label="月">';
+  ms.slice().reverse().forEach(function (m) { o += '<option value="m:' + m + '"' + (CT.period === 'm:' + m ? ' selected' : '') + '>' + ymLabel(m) + (m > D.today.slice(0, 7) ? '（予約済み）' : '') + '</option>'; });
+  return '<select class="psel" id="' + id + '">' + o + '</optgroup></select>';
+}
+function ctDeptSel(id) {
+  return '<select class="psel" id="' + id + '"><option value="all">全部屋</option>' + PV.ctry.depts.map(function (d, i) { return '<option value="' + i + '"' + (String(CT.dept) === String(i) ? ' selected' : '') + '>' + esc(dn(d)) + '</option>'; }).join('') + '</select>';
+}
+function ctBind(rerender) {
+  var p = $('ctp'), d = $('ctd');
+  if (p) p.onchange = function () { CT.period = this.value; CT.more = false; rerender(); };
+  if (d) d.onchange = function () { CT.dept = this.value; CT.more = false; rerender(); };
+  Array.prototype.forEach.call(document.querySelectorAll('.ctroom'), function (el) { el.onclick = function () { var v = el.getAttribute('data-d'); CT.dept = String(CT.dept) === v ? 'all' : v; CT.more = false; rerender(); }; });
+}
+function ctMonthStack(el, A, onTap) {
+  var ms = ctMonths(), sel = CT.period.indexOf('m:') === 0 ? ms.indexOf(CT.period.slice(2)) : -1;
+  var regs = (PV.ctry.regions || []).filter(function (k) { return ms.some(function (m) { return ((A.byM[m] || {})[k] || 0) > 0; }); });
+  pcBars(el, ms.map(ymShort), null, sel, null, onTap, regs.map(function (k) { return { name: k, color: ctCol(k), vals: ms.map(function (m) { return (A.byM[m] || {})[k] || 0; }) }; }));
+  return ms;
+}
+function ctNoData() { return '<div class="pload">国別のデータがまだありません。売上管理の「国別を作り直す」を実行してから、更新してください。</div>'; }
+function ctSub(A) {
+  return ctPeriodLabel() + (CT.dept === 'all' ? '・全部屋' : '・' + esc(dn(PV.ctry.depts[+CT.dept]))) + '　国籍が分かっている予約は手取りの ' + Math.round(A.knownShare * 100) + '%';
+}
+
+/* PC版 */
+function pcCtry() {
+  if (!PV.ctry || PV.ctry._err || !PV.ctry.rows) { $('pmain').innerHTML = phead('国別・地域別', '') + ctNoData(); return; }
+  var A = ctAgg(), A2 = ctAgg({ allDepts: true, noMonth: true });
+  var top = A.countries[0], topR = A.regions.filter(function (k) { return k !== '不明'; }).sort(function (a, b) { return A.byR[b].net - A.byR[a].net; })[0];
+  var h = phead('国別・地域別', '手取り（OTA手数料控除後・宿泊日ベース）。' + ctSub(A), '<span class="plbl">期間</span>' + ctPeriodSel('ctp') + '<span class="plbl">部屋</span>' + ctDeptSel('ctd'));
+  h += '<div class="pkpis">' + pk('手取り合計', yen(A.total), A.nights + '泊') +
+    pk('海外のお客さまの割合', Math.round(A.abroad * 100) + '%', '国籍が分かっている分のうち、日本以外') +
+    pk('いちばん多い地域', topR ? esc(topR) : '—', topR ? (A.byR[topR].share * 100).toFixed(1) + '%・' + yen(A.byR[topR].net) : '') +
+    pk('いちばん多い国', top ? esc(top) : '—', top ? (A.byC[top].share * 100).toFixed(1) + '%・1泊 ' + yen(A.byC[top].adr) : '') + '</div>';
+  h += '<div class="ctgrid">' + card('地域別の割合', '手取りに占める割合', '<div class="ctdn">' + ctDonut(A, 180) + ctRegionList(A) + '</div>') +
+    card('月別の手取り（地域別）', '棒をクリックでその月に切り替え', '<div id="ctm"></div><div class="plg">' + (PV.ctry.regions || []).filter(function (k) { return Object.keys(A.byM).some(function (m) { return (A.byM[m] || {})[k] > 0; }); }).map(function (k) { return '<span><i style="background:' + ctCol(k) + '"></i>' + esc(k) + '</span>'; }).join('') + '</div>') + '</div>';
+  var mx = A.countries.length ? A.byC[A.countries[0]].net : 1;
+  var rows = A.countries.map(function (k, i) { var b = A.byC[k]; return { k: k, i: i + 1, reg: b.reg, net: b.net, share: b.share, n: b.n, nights: b.nights, adr: b.adr, len: b.len, g: b.guests }; });
+  var cols = [
+    { h: '順位', f: function (o) { return o.i; }, v: function (o) { return o.i; }, c: 'mut' },
+    { h: '国', l: 1, c: 'tl', f: function (o) { return '<span class="ctdot" style="background:' + ctCol(o.reg) + '"></span>' + esc(o.k); }, v: function (o) { return o.k; } },
+    { h: '地域', l: 1, c: 'tl', f: function (o) { return '<span class="mut">' + esc(o.reg) + '</span>'; }, v: function (o) { return o.reg; } },
+    { h: '手取り', f: function (o) { return fmt(o.net); }, v: function (o) { return o.net; }, c: 'b' },
+    { h: '', w: '160px', f: function (o) { return bar(o.net, mx, ctCol(o.reg)); }, c: 'tl' },
+    { h: '割合', f: function (o) { return (o.share * 100).toFixed(1) + '%'; }, v: function (o) { return o.share; } },
+    { h: '予約件数', f: function (o) { return o.n; }, v: function (o) { return o.n; } },
+    { h: '泊数', f: function (o) { return o.nights; }, v: function (o) { return o.nights; } },
+    { h: '1泊あたり', f: function (o) { return fmt(o.adr); }, v: function (o) { return o.adr; } },
+    { h: '平均泊数', f: function (o) { return o.len.toFixed(1); }, v: function (o) { return o.len; } },
+    { h: '平均人数', f: function (o) { return o.g.toFixed(1); }, v: function (o) { return o.g; } }
+  ];
+  var unk = A.byC['不明'], lim = CT.more ? rows.length : 15;
+  h += card('部屋別の客層（' + ctPeriodLabel() + '）', '部屋をクリックするとこのページの数字をその部屋だけに絞り込み（もう一度で解除）', ctRooms(A2));
+  h += card('国別', '見出しをクリックで並べ替え' + (unk ? '　<span class="mut">不明 ' + yen(unk.net) + '（' + (unk.share * 100).toFixed(1) + '%）は表に入れていません</span>' : ''),
+    ptable('ctry', cols, PC.sort.ctry ? rows : rows.slice(0, lim)) + (!PC.sort.ctry && rows.length > lim ? '<button class="pbtn ctall" id="ctall">残り ' + (rows.length - lim) + 'か国も表示</button>' : ''));
+  h += '<div class="pnote">国籍はAirHostの国籍（予約した人）を優先し、空欄の予約はWixの宿泊者名簿（部屋とチェックイン日で照合・泊まった人）で補っています。中井・SHINOBIは名簿が無いため、空欄は「不明」のまま。AirHostを通らない手動予約（裕美亭のマンスリー等）とキャンセル料も「不明」に入ります。これからの月は予約済みの分です。</div>';
+  $('pmain').innerHTML = h;
+  ctBind(renderPC);
+  var cb = $('ctall'); if (cb) cb.onclick = function () { CT.more = true; renderPC(); };
+  var ms = ctMonthStack($('ctm'), A, function (i) { CT.period = CT.period === 'm:' + ms[i] ? 'all' : 'm:' + ms[i]; renderPC(); });
+}
+
+/* スマホ版 */
+function renderCtry() {
+  $('ttl').textContent = '国別';
+  $('chips').innerHTML = ''; $('chips').style.display = 'none';
+  if (!PV) {
+    $('main').innerHTML = rvErr ? '<div class="empty">読み込めませんでした（' + esc(rvErr) + '）。右上の「更新」で読み込み直してください。</div>' : '<div class="loading"><div class="spin"></div>国別のデータを読み込んでいます</div>';
+    if (!rvErr) pcLoad().then(function () { rvErr = ''; if (tab === 'ctry') render(); }, function (e) { rvErr = String(e && e.message || e); if (tab === 'ctry') render(); });
+    return;
+  }
+  if (!PV.ctry || PV.ctry._err || !PV.ctry.rows) { $('main').innerHTML = ctNoData(); return; }
+  var A = ctAgg(), A2 = ctAgg({ allDepts: true, noMonth: true });
+  var h = '<div class="ctsel">' + ctPeriodSel('ctp') + ctDeptSel('ctd') + '</div>';
+  h += '<div class="card ctm1"><div class="ctdn m">' + ctDonut(A, 150) + '<div><div class="lbl">手取り合計</div><div class="big2 num">' + yen(A.total) + '</div><div class="small">' + A.nights + '泊・国籍が分かっている分 ' + Math.round(A.knownShare * 100) + '%</div></div></div>' + ctRegionList(A) + '</div>';
+  var lim = CT.more ? 99 : 10, mx = A.countries.length ? A.byC[A.countries[0]].net : 1;
+  h += '<div class="sec"><h2>国別（手取りの多い順）</h2><span class="small">' + A.countries.length + 'か国</span></div><div class="card ctlist">';
+  A.countries.slice(0, lim).forEach(function (k, i) {
+    var b = A.byC[k];
+    h += '<div class="ci"><div class="l1"><span class="rk">' + (i + 1) + '</span><span class="ctdot" style="background:' + ctCol(b.reg) + '"></span><b>' + esc(k) + '</b><span class="v num">' + man(b.net) + '<small>' + (b.share * 100).toFixed(1) + '%</small></span></div>' +
+      '<div class="bar"><i style="width:' + (b.net / mx * 100) + '%;background:' + ctCol(b.reg) + '"></i></div>' +
+      '<div class="l2">' + b.n + '件・' + b.nights + '泊・1泊 ' + yen(b.adr) + '・平均 ' + b.guests.toFixed(1) + '名</div></div>';
+  });
+  if (A.countries.length > lim) h += '<button class="mmore" id="ctmore">残り ' + (A.countries.length - lim) + 'か国を表示</button>';
+  h += '</div>';
+  h += '<div class="card"><div class="sec" style="margin:0 0 6px"><h2>月別（地域別）</h2><span class="small">棒をタップで月を切替</span></div><div id="ctm"></div><div class="plg">' + A.regions.map(function (k) { return '<span><i style="background:' + ctCol(k) + '"></i>' + esc(k) + '</span>'; }).join('') + '</div></div>';
+  h += '<div class="sec"><h2>部屋別の客層</h2><span class="small">タップで絞り込み</span></div><div class="card">' + ctRooms(A2) + '</div>';
+  h += '<div class="note">手取り（OTA手数料控除後・宿泊日ベース）。国籍はAirHost（予約した人）を優先し、空欄はWixの宿泊者名簿（泊まった人）で補っています。中井・SHINOBIは名簿が無いため空欄は「不明」。手動予約・キャンセル料も「不明」に入ります。</div>';
+  $('main').innerHTML = h;
+  ctBind(render);
+  var mb = $('ctmore'); if (mb) mb.onclick = function () { CT.more = true; render(); };
+  var ms = ctMonthStack($('ctm'), A, function (i) { CT.period = CT.period === 'm:' + ms[i] ? 'all' : 'm:' + ms[i]; render(); });
+}
+
 function render() {
   if (!D) return;
   if (isWide()) { renderPC(); return; }
   document.body.classList.remove('pc');
   if (tab === 'sheet' && !isWide()) tab = 'home', setNavOn();
   document.body.classList.toggle('tsheet', tab === 'sheet');
-  if (tab === 'home') renderHome(); else if (tab === 'cal') renderCal(); else if (tab === 'sheet') renderSheet(); else if (tab === 'book') renderBook(); else if (tab === 'rv') renderRv(); else renderPL();
+  if (tab === 'home') renderHome(); else if (tab === 'cal') renderCal(); else if (tab === 'sheet') renderSheet(); else if (tab === 'book') renderBook(); else if (tab === 'rv') renderRv(); else if (tab === 'ctry') renderCtry(); else renderPL();
   renderSubnav();
 }
 function setNavOn() { Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (x) { x.classList.toggle('on', x.getAttribute('data-tab') === tab); }); }
@@ -1642,7 +1845,7 @@ Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (
   b.onclick = function () { tab = b.getAttribute('data-tab'); setNavOn(); render(); window.scrollTo(0, 0); };
 });
 $('ref').onclick = function () {
-  if (tab === 'rv') { PV = null; pvLoading = null; render(); pcLoad(true).then(render, render); return; }
+  if (tab === 'rv' || tab === 'ctry') { PV = null; pvLoading = null; rvErr = ''; render(); pcLoad(true).then(render, render); return; }
   if (tab === 'sheet') { delete SH[sheetName]; delete shLoading[sheetName]; render(); fetchSheet(sheetName, true).then(function () { render(); }, function () { render(); }); return; }
   load(true);
 };
