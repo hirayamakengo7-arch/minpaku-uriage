@@ -525,6 +525,10 @@ table.pt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;fon
 /* ================= PC版（スマホ版とは別に、スプレッドシートの項目を一から設計） ================= */
 var PC = { page: 'dash', month: '', plMonth: '', fy: 0, mmetric: 'net', plKey: 'sales', rvRoom: '', rvStar: 'all', rvPeriod: 'all', rvKw: '', rvLimit: 40, calJump: '', sort: {} };
 var PV = null, pvLoading = null;
+// 前回のデータを端末に残しておき、開いた瞬間に表示する（裏で最新を読み込んで差し替える）2026-12-04
+function cacheGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+function cacheSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+PV = cacheGet('minpaku_pv');
 var PAGES = [
   ['売上', [['dash', 'ダッシュボード'], ['monthly', '月次・部屋別'], ['cal', '予約カレンダー'], ['ctry', '国別・地域別']]],
   ['損益', [['pl', '損益・部門別']]],
@@ -537,7 +541,7 @@ function pcLoad(force) {
   if (pvLoading && !force) return pvLoading;
   pvLoading = fetch(API + '?api=1&pc=1&k=' + encodeURIComponent(KEY) + (force ? '&force=1' : '') + '&t=' + Date.now())
     .then(function (r) { return r.json(); })
-    .then(function (d) { if (!d || !d.pl) throw new Error('読み込めませんでした'); PV = d; return d; })
+    .then(function (d) { if (!d || !d.pl) throw new Error('読み込めませんでした'); PV = d; cacheSet('minpaku_pv', d); return d; })
     .catch(function (e) { pvLoading = null; throw e; });
   return pvLoading;
 }
@@ -1137,22 +1141,30 @@ function askKey(msg) {
     load(false);
   };
 }
+function setD(d) {
+  D = d;
+  var cur = D.today.slice(0, 7);
+  if (!month || D.months.indexOf(month) < 0) month = D.months.indexOf(cur) >= 0 ? cur : D.months[D.months.length - 1];
+  if (!plMonth) plMonth = D.plMonth || cur;
+}
+function usesPV() { return isWide() ? ['pl', 'rvocc', 'rvroom', 'rvtext', 'ctry'].indexOf(PC.page) >= 0 : (tab === 'rv' || tab === 'ctry'); }
 function load(force) {
   if (!KEY) { askKey(); return; }
-  $('upd').textContent = '読み込み中…';
+  var stale = false;
+  if (!D && !force) { var c = cacheGet('minpaku_d'); if (c && c.months) { setD(c); stale = true; render(); } }
+  $('upd').textContent = stale ? '前回 ' + D.updated + ' のデータを表示中・最新を読み込み中…' : '読み込み中…';
   fetch(API + '?api=1&k=' + encodeURIComponent(KEY) + (force ? '&force=1' : '') + '&t=' + Date.now())
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      if (d.error === 'key') { try { localStorage.removeItem('minpaku_key'); } catch (e) {} KEY = ''; askKey('合言葉が違います（変更された可能性があります）。'); return; }
-      D = d;
-      var cur = D.today.slice(0, 7);
-      if (!month) month = D.months.indexOf(cur) >= 0 ? cur : D.months[D.months.length - 1];
-      if (!plMonth) plMonth = D.plMonth || cur;
+      if (d.error === 'key') { try { localStorage.removeItem('minpaku_key'); localStorage.removeItem('minpaku_d'); localStorage.removeItem('minpaku_pv'); } catch (e) {} KEY = ''; D = null; PV = null; askKey('合言葉が違います（変更された可能性があります）。'); return; }
+      setD(d); cacheSet('minpaku_d', d);
       $('upd').textContent = '最終取得 ' + D.updated;
       render();
-
+      // 損益（PC）・レビュー・国別のデータも裏で最新にしておく（表示中ならその場で差し替え）
+      if (!force) pcLoad().then(function () { if (usesPV()) render(); }, function () {});
     })
     .catch(function (e) {
+      if (D) { $('upd').textContent = '最新を読み込めませんでした（前回 ' + D.updated + ' のデータを表示中）'; return; }
       $('upd').textContent = '';
       $('main').innerHTML = '<div class="card">読み込めませんでした。電波の良い所で「↻ 更新」を押してください。<div class="small" style="margin-top:6px">' + esc(e.message || e) + '</div></div>';
     });
