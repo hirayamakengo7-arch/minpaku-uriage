@@ -307,7 +307,7 @@ table.pt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;fon
 .pt tr.koa td{background:#f6f8fc;font-weight:700;color:#1f2a44}
 .koat{margin-left:8px;border:1px solid #c5d0fa;background:#eef2ff;color:#4263eb;border-radius:6px;font-size:11px;line-height:1;padding:4px 7px;cursor:pointer;vertical-align:middle;font-family:inherit}.koat:hover{background:#dfe6ff}
 .pt tr.koach td{background:#fbfcfe}.pt tr.koach td:first-child,.koaind{color:#667085;font-weight:500}.koaind{padding-left:10px}
-.list.grid .it.koap{box-shadow:0 0 0 2px #c5d0fa inset}.list .it.koach{background:#fbfcfe}
+.list.grid .it.koap{box-shadow:0 0 0 2px #c5d0fa inset}.it.koap{cursor:pointer}.room.koap .nm{white-space:normal;overflow:visible}.room.koap .top{align-items:center}.list .it.koach{background:#fbfcfe}
 .koacard .kh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.koacard .kv{font-size:22px;font-weight:800}.koacard .km{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#667085;margin-top:4px}
 .pt tr.tot td:first-child{border-radius:7px 0 0 7px}
 .pt tr.tot td:last-child{border-radius:0 7px 7px 0}
@@ -1313,7 +1313,7 @@ function renderHome() {
   h += '<div class="list grid">';
   list.forEach(function (o) {
     var av = o.av != null ? o.av : dd - o.x.block, oc = av ? o.x.nights / av : 0, ad = o.x.nights ? o.x.net / o.x.nights : 0, s2 = o.x.air + o.x.bkg || 1;
-    h += '<div class="it room' + (o.par ? ' koap' : o.child ? ' koach' : '') + '">' + ring(oc) + '<div class="body"><div class="top"><div class="nm">' + (o.par ? koaName(o.r) : o.child ? koaChildName(o.r) : esc(o.r)) + '</div><div class="amt num">' + yen(o.x.net) + '</div></div>';
+    h += '<div class="it room' + (o.par ? ' koap' : o.child ? ' koach' : '') + '"' + (o.par ? ' data-koa="1"' : '') + '>' + ring(oc) + '<div class="body"><div class="top"><div class="nm">' + (o.par ? koaName(o.r) : o.child ? koaChildName(o.r) : esc(o.r)) + '</div><div class="amt num">' + yen(o.x.net) + '</div></div>';
     h += '<div class="meta"><span>' + o.x.nights + '泊' + (o.x.block ? '（ブロック' + o.x.block + '日）' : '') + '</span><span>1泊 ' + yen(ad) + '</span><span>' + badge(o.x.net, o.p) + '</span></div>';
     h += '<div class="bar split"><i style="width:' + (o.x.air / s2 * 100) + '%;background:var(--air)"></i><i style="width:' + (o.x.bkg / s2 * 100) + '%;background:var(--bkg)"></i></div></div></div>';
   });
