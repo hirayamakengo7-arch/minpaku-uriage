@@ -304,6 +304,11 @@ table.pt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;fon
 .pt td:first-child{text-align:left;font-weight:600}
 .pt tbody tr:hover td{background:#f7f8fb}
 .pt tr.tot td{background:#eef1f8;font-weight:800;border-bottom:0}
+.pt tr.koa td{background:#f6f8fc;font-weight:700;color:#1f2a44}
+.koat{margin-left:8px;border:1px solid #c5d0fa;background:#eef2ff;color:#4263eb;border-radius:6px;font-size:11px;line-height:1;padding:4px 7px;cursor:pointer;vertical-align:middle;font-family:inherit}.koat:hover{background:#dfe6ff}
+.pt tr.koach td{background:#fbfcfe}.pt tr.koach td:first-child,.koaind{color:#667085;font-weight:500}.koaind{padding-left:10px}
+.list.grid .it.koap{box-shadow:0 0 0 2px #c5d0fa inset}.list .it.koach{background:#fbfcfe}
+.koacard .kh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.koacard .kv{font-size:22px;font-weight:800}.koacard .km{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#667085;margin-top:4px}
 .pt tr.tot td:first-child{border-radius:7px 0 0 7px}
 .pt tr.tot td:last-child{border-radius:0 7px 7px 0}
 .pt tr.dim td{color:#9aa3b2}
@@ -622,14 +627,19 @@ function monthSel(id, list, cur) {
 }
 function ptable(id, cols, rows, tot) {
   var s = PC.sort[id];
-  if (s) rows = rows.slice().sort(function (a, b) { var x = cols[s.k].v(a), y = cols[s.k].v(b); return (x < y ? -1 : x > y ? 1 : 0) * s.d; });
+  if (s) {
+    var cmp = function (a, b) { var x = cols[s.k].v(a), y = cols[s.k].v(b); return (x < y ? -1 : x > y ? 1 : 0) * s.d; };
+    var kids = rows.filter(function (r) { return r._child; }).sort(cmp);
+    rows = rows.filter(function (r) { return !r._child; }).sort(cmp);
+    if (kids.length) { var out = []; rows.forEach(function (r) { out.push(r); if (r._parent) out = out.concat(kids); }); rows = out; }
+  }
   var h = '<table class="pt" data-t="' + id + '"><thead><tr>' + cols.map(function (c, i) {
     return '<th data-i="' + i + '" class="' + (c.v ? 'srt' : '') + (s && s.k === i ? (s.d > 0 ? ' up' : ' dn') : '') + (c.l ? ' tl' : '') + '"' + (c.w ? ' style="width:' + c.w + '"' : '') + '>' + c.h + '</th>';
   }).join('') + '</tr></thead><tbody>';
   rows.forEach(function (r) {
     h += '<tr' + (r._cls ? ' class="' + r._cls + '"' : '') + '>' + cols.map(function (c) { var k = typeof c.c === 'function' ? c.c(r) : c.c; return '<td' + (k ? ' class="' + k + '"' : '') + '>' + c.f(r) + '</td>'; }).join('') + '</tr>';
   });
-  if (tot) h += '<tr class="tot">' + cols.map(function (c) { var k = typeof c.c === 'function' ? c.c(tot) : c.c; return '<td' + (k ? ' class="' + k + '"' : '') + '>' + (c.t ? c.t(tot) : c.f(tot)) + '</td>'; }).join('') + '</tr>';
+  (Array.isArray(tot) ? tot : tot ? [tot] : []).forEach(function (tt) { h += '<tr class="' + (tt._cls || 'tot') + '">' + cols.map(function (c) { var k = typeof c.c === 'function' ? c.c(tt) : c.c; return '<td' + (k ? ' class="' + k + '"' : '') + '>' + (c.t ? c.t(tt) : c.f(tt)) + '</td>'; }).join('') + '</tr>'; });
   return h + '</tbody></table>';
 }
 function bindSort() {
@@ -697,6 +707,38 @@ function renderPC() {
   if (!PV && !pvLoading) setTimeout(function () { pcLoad().then(null, function () {}); }, 800);
 }
 
+/* ---------- コーワレジデンス（201〜305号室）まとめ（2026-12-14 追加） ----------
+   1泊あたり手取り＝コーワ全室の手取り合計÷全室の販売泊数合計（泊数で重み付けした平均） */
+function isKoa(r) { return /^\d{3}号室$/.test(String(r)); }
+function koaRooms() { return D.rooms.filter(isKoa); }
+function koaStat(ms) {
+  if (!Array.isArray(ms)) ms = [ms];
+  var t = { net: 0, gross: 0, fee: 0, nights: 0, block: 0, air: 0, bkg: 0, avail: 0, has: false };
+  ms.forEach(function (m) {
+    var a = D.agg[m] || {}, dd = days(m);
+    koaRooms().forEach(function (r) {
+      var x = a[r];
+      if (x) { t.has = true; ['net', 'gross', 'fee', 'nights', 'block', 'air', 'bkg'].forEach(function (k) { t[k] += x[k] || 0; }); }
+      t.avail += dd - (x ? x.block : 0);
+    });
+  });
+  t.occ = t.avail ? t.nights / t.avail : 0; t.adr = t.nights ? t.net / t.nights : 0;
+  return t;
+}
+function koaLabel() { return 'コーワレジデンス計（' + koaRooms().length + '室）'; }
+/* 開閉（▼）：コーワはまとめた1行で表示し、▼で8室を開く。開閉は端末ごとに記憶 */
+var KOA_OPEN = false;
+try { KOA_OPEN = localStorage.getItem('minpaku_koa') === 'open'; } catch (e) {}
+function koaFirst() { for (var i = 0; i < D.rooms.length; i++) if (isKoa(D.rooms[i])) return i; return -1; }
+function koaName(label) { return esc(label) + '<button type="button" class="koat" data-koa="1" title="' + (KOA_OPEN ? '部屋別を閉じる' : '部屋別を開く') + '">' + (KOA_OPEN ? '▲' : '▼') + '</button>'; }
+function koaChildName(r) { return '<span class="koaind">└ ' + esc(r) + '</span>'; }
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('[data-koa]') : null; if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  KOA_OPEN = !KOA_OPEN; try { localStorage.setItem('minpaku_koa', KOA_OPEN ? 'open' : 'close'); } catch (x) {}
+  render();
+}, true);
+
 /* ---------- ダッシュボード ---------- */
 function roomStat(m, r) {
   var x = (D.agg[m] || {})[r] || { net: 0, gross: 0, fee: 0, nights: 0, block: 0, air: 0, bkg: 0 }, av = days(m) - x.block;
@@ -710,14 +752,20 @@ function pcDash() {
   var h = phead('部屋別 売上ダッシュボード', '日割り・手取り（OTA手数料控除後）　比較：' + ymLabel(pm), '<span class="plbl">対象月</span>' + monthSel('pdm', ms, m));
   h += '<div class="pkpis">' + pk('手取り合計', yen(t.net), '販売額 ' + yen(t.gross) + '　OTA手数料 ' + yen(t.fee)) +
     pk('稼働率', pct(occ), '販売 ' + t.nights + '泊　ブロック ' + t.block + '日') +
-    pk('1泊あたり手取り', yen(adr), '清掃費を含む') +
+    pk('1泊あたり手取り', yen(adr), '清掃費を含む' + (koaRooms().length ? '　コーワ平均 ' + yen(koaStat(m).adr) : '')) +
     pk('前月比', ch === null ? '—' : sgn(ch), '前月 ' + yen(tp.net), ch === null ? '' : ch >= 0 ? 'pos' : 'neg') + '</div>';
   h += card('月別の手取り', '棒をクリックするとその月に切り替わります　<span class="lg"><i style="background:#1f2a44"></i>表示中</span><span class="lg"><i style="background:#aebcf4"></i>確定</span><span class="lg"><i style="background:#dfe4f7"></i>予約済み（これから）</span>', '<div id="pdc"></div>');
-  var rows = D.rooms.map(function (r) { var o = roomStat(m, r); o.prev = ((D.agg[pm] || {})[r] || {}).net || 0; return o; });
+  var rows = [];
+  D.rooms.forEach(function (r, i) {
+    var o = roomStat(m, r); o.prev = ((D.agg[pm] || {})[r] || {}).net || 0;
+    if (!isKoa(r)) { rows.push(o); return; }
+    if (i === koaFirst()) { var ks = koaStat(m); rows.push({ _cls: 'koa', _parent: 1, _ord: i, r: koaLabel(), net: ks.net, gross: ks.gross, fee: ks.fee, nights: ks.nights, air: ks.air, bkg: ks.bkg, occ: ks.occ, adr: ks.adr, prev: koaStat(pm).net }); }
+    if (KOA_OPEN) { o._child = 1; o._cls = 'koach'; rows.push(o); }
+  });
   var mx = Math.max.apply(null, rows.map(function (o) { return o.net; }).concat([1]));
   var tot = { r: '合計', net: t.net, gross: t.gross, fee: t.fee, nights: t.nights, air: t.air, bkg: t.bkg, occ: occ, adr: adr, prev: tp.net };
   var cols = [
-    { h: '部屋', l: 1, f: function (o) { return esc(o.r); }, v: function (o) { return D.rooms.indexOf(o.r); } },
+    { h: '部屋', l: 1, f: function (o) { return o._parent ? koaName(o.r) : o._child ? koaChildName(o.r) : esc(o.r); }, v: function (o) { return o._ord != null ? o._ord : D.rooms.indexOf(o.r); } },
     { h: '手取り', f: function (o) { return fmt(o.net); }, v: function (o) { return o.net; }, c: 'b' },
     { h: '', w: '120px', f: function (o) { return o.r === '合計' ? '' : bar(o.net, mx); }, c: 'tl' },
     { h: '<span class="dot air"></span>Airbnb', f: function (o) { return fmt(o.air); }, v: function (o) { return o.air; } },
@@ -730,7 +778,7 @@ function pcDash() {
     { h: '前月比', f: function (o) { if (!o.prev) return '<span class="mut">—</span>'; var r = o.net / o.prev - 1; return '<span class="' + (r >= 0 ? 'pos' : 'neg') + '">' + sgn(r) + '</span>'; }, v: function (o) { return o.prev ? o.net / o.prev - 1 : -9; } }
   ];
   h += card('部屋別', '見出しをクリックで並べ替え', ptable('dash', cols, rows, tot));
-  h += '<div class="pnote">手取り＝販売額−OTA手数料。稼働率＝販売泊数÷（月の日数−ブロック日数）。1泊あたり手取りは清掃費の手取りを含みます。月の途中・これからの月は「確定＋予約済み」の数字です。</div>';
+  h += '<div class="pnote">手取り＝販売額−OTA手数料。稼働率＝販売泊数÷（月の日数−ブロック日数）。1泊あたり手取りは清掃費の手取りを含みます。月の途中・これからの月は「確定＋予約済み」の数字です。「コーワレジデンス計」の1泊あたり＝コーワ全室の手取り合計÷販売泊数合計（泊数の多い部屋ほど重みが大きい平均）。</div>';
   $('pmain').innerHTML = h;
   $('pdm').onchange = function () { PC.month = this.value; renderPC(); };
   var last = ms.slice(Math.max(0, ms.indexOf(m) - 8), Math.max(0, ms.indexOf(m) - 8) + 12);
@@ -753,8 +801,8 @@ function pcMonthly() {
     return k === 'net' ? s.net : k === 'nights' ? s.nights : k === 'occ' ? (s.avail ? s.nights / s.avail : 0) : (s.nights ? s.net / s.nights : 0);
   };
   var fv = function (v) { return k === 'occ' ? (v * 100).toFixed(1) + '%' : k === 'nights' ? String(v) : fmt(v); };
-  var row = function (name, vals, total, cls) {
-    var s = '<tr class="' + (cls || '') + '"><td class="mname">' + esc(name) + '</td>';
+  var row = function (name, vals, total, cls, nameHtml) {
+    var s = '<tr class="' + (cls || '') + '"><td class="mname">' + (nameHtml || esc(name)) + '</td>';
     vals.forEach(function (v, i) {
       var m = ms[i], c = (m === sel ? 'on' : m > cur ? 'fut' : '');
       if (v === null) { s += '<td class="' + c + '"><span class="zz">—</span></td>'; return; }
@@ -766,7 +814,16 @@ function pcMonthly() {
   var t = '<div class="pscroll"><table class="pt mnum"><thead><tr><th class="tl">部屋</th>' + ms.map(function (m) {
     return '<th class="mh' + (m === sel ? ' on' : '') + (m > cur ? ' fut' : '') + '" data-m="' + m + '">' + ymLabel(m) + '</th>';
   }).join('') + '<th class="mtot">' + (k === 'occ' || k === 'adr' ? '年度平均' : '年度合計') + '</th></tr></thead><tbody>';
-  D.rooms.forEach(function (r) { t += row(r, ms.map(function (m) { return val(m, r); }), totR(r)); });
+  var kv = function (z) { return k === 'net' ? z.net : k === 'nights' ? z.nights : k === 'occ' ? z.occ : z.adr; };
+  var koaRow = function () { return row(koaLabel(), ms.map(function (m) { var z = koaStat(m); return z.has ? kv(z) : null; }), kv(koaStat(ms)), 'koa', koaName(koaLabel())); };
+  D.rooms.forEach(function (r, i) {
+    if (isKoa(r)) {
+      if (i === koaFirst()) t += koaRow();
+      if (KOA_OPEN) t += row(r, ms.map(function (m) { return val(m, r); }), totR(r), 'koach', koaChildName(r));
+      return;
+    }
+    t += row(r, ms.map(function (m) { return val(m, r); }), totR(r));
+  });
   var all = 0, an = 0, aa = 0; ms.forEach(function (m) { var tt = totals(m); all += tt.net; an += tt.nights; aa += tt.avail; });
   var grand = k === 'net' ? all : k === 'nights' ? an : k === 'occ' ? (aa ? an / aa : 0) : (an ? all / an : 0);
   t += row('合計', ms.map(totM), grand, 'tot') + '</tbody></table></div>';
@@ -1243,11 +1300,20 @@ function renderHome() {
   h += '<div class="occlg"><span>稼働率の色：</span><span><span class="dot" style="background:#0f9d6b"></span>80%以上</span><span><span class="dot" style="background:#4263eb"></span>60〜79%</span><span><span class="dot" style="background:#f59f00"></span>40〜59%</span><span><span class="dot" style="background:#e0464f"></span>40%未満</span></div>';
   var a = D.agg[month] || {}, b = D.agg[pm] || {}, dd = days(month);
   var list = D.rooms.map(function (r, i) { var x = a[r] || { net: 0, nights: 0, block: 0, air: 0, bkg: 0 }; return { r: r, i: i, x: x, p: (b[r] || {}).net || 0 }; });
-  if (sortBy === 'net') list.sort(function (p, q) { return q.x.net - p.x.net; });
+  var kids = [];
+  if (koaRooms().length) {
+    var kh = koaStat(month);
+    kids = list.filter(function (o) { return isKoa(o.r); }); kids.forEach(function (o) { o.child = 1; });
+    list = list.filter(function (o) { return !isKoa(o.r); });
+    list.push({ r: koaLabel(), i: koaFirst(), par: 1, av: kh.avail, x: { net: kh.net, nights: kh.nights, block: kh.block, air: kh.air, bkg: kh.bkg }, p: koaStat(pm).net });
+    list.sort(function (p, q) { return p.i - q.i; });
+  }
+  if (sortBy === 'net') { list.sort(function (p, q) { return q.x.net - p.x.net; }); kids.sort(function (p, q) { return q.x.net - p.x.net; }); }
+  if (KOA_OPEN && kids.length) { var out = []; list.forEach(function (o) { out.push(o); if (o.par) out = out.concat(kids); }); list = out; }
   h += '<div class="list grid">';
   list.forEach(function (o) {
-    var av = dd - o.x.block, oc = av ? o.x.nights / av : 0, ad = o.x.nights ? o.x.net / o.x.nights : 0, s2 = o.x.air + o.x.bkg || 1;
-    h += '<div class="it room">' + ring(oc) + '<div class="body"><div class="top"><div class="nm">' + esc(o.r) + '</div><div class="amt num">' + yen(o.x.net) + '</div></div>';
+    var av = o.av != null ? o.av : dd - o.x.block, oc = av ? o.x.nights / av : 0, ad = o.x.nights ? o.x.net / o.x.nights : 0, s2 = o.x.air + o.x.bkg || 1;
+    h += '<div class="it room' + (o.par ? ' koap' : o.child ? ' koach' : '') + '">' + ring(oc) + '<div class="body"><div class="top"><div class="nm">' + (o.par ? koaName(o.r) : o.child ? koaChildName(o.r) : esc(o.r)) + '</div><div class="amt num">' + yen(o.x.net) + '</div></div>';
     h += '<div class="meta"><span>' + o.x.nights + '泊' + (o.x.block ? '（ブロック' + o.x.block + '日）' : '') + '</span><span>1泊 ' + yen(ad) + '</span><span>' + badge(o.x.net, o.p) + '</span></div>';
     h += '<div class="bar split"><i style="width:' + (o.x.air / s2 * 100) + '%;background:var(--air)"></i><i style="width:' + (o.x.bkg / s2 * 100) + '%;background:var(--bkg)"></i></div></div></div>';
   });
