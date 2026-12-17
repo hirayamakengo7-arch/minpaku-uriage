@@ -29,6 +29,8 @@ h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.02em}
 .upd{font-size:11px;color:var(--mute)}
 .btn-ref{border:0;background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;color:var(--navy);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.calnav{display:flex;gap:6px;align-items:center;flex:1}.calnav button{height:34px;min-width:40px;border:1px solid #d5d9e2;border-radius:8px;background:#fff;color:#1f2a44;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;padding:0 10px}.calnav button.on{background:#1f2a44;color:#fff;border-color:#1f2a44}.calnav .psel{flex:0 1 auto;min-width:120px}
+.chips .calnav .psel{flex:1;height:34px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;border:0;border-radius:999px;padding:7px 13px;background:#fff;color:var(--sub);font-size:13px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .chip.on{background:var(--navy);color:#fff}
@@ -845,6 +847,25 @@ function calPastMonths() {
   while (m < s && out.length < 36) { out.push(m); m = addD(m + '-28', 7).slice(0, 7); }
   return out;
 }
+/* 月の切替：◀ 今日 ▶ ＋ 月のプルダウン（月が増えても並びが崩れない） */
+function calNavHtml(id, list, jump) {
+  var cur = jump && jump !== 'today' ? jump : D.today.slice(0, 7);
+  return '<div class="calnav" id="' + id + '"><button type="button" data-v="prev" title="前の月">◀</button><button type="button" data-v="today" class="' + (!jump || jump === 'today' ? 'on' : '') + '">今日</button><button type="button" data-v="next" title="次の月">▶</button>' +
+    '<select class="psel">' + list.map(function (m) { return '<option value="' + m + '"' + (m === cur ? ' selected' : '') + '>' + ymLabel(m) + '</option>'; }).join('') + '</select></div>';
+}
+function bindCalNav(id, list, jump, set) {
+  var el = $(id); if (!el) return;
+  var cur = jump && jump !== 'today' ? jump : D.today.slice(0, 7), i = list.indexOf(cur);
+  Array.prototype.forEach.call(el.querySelectorAll('button'), function (b) {
+    b.onclick = function () {
+      var v = b.getAttribute('data-v');
+      if (v === 'today') return set('today');
+      var j = (i < 0 ? list.indexOf(D.today.slice(0, 7)) : i) + (v === 'prev' ? -1 : 1);
+      if (j >= 0 && j < list.length) set(list[j]);
+    };
+  });
+  el.querySelector('select').onchange = function () { set(this.value); };
+}
 function calStart(jump) { var d = calDefStart(); return jump && jump !== 'today' && jump + '-01' < d ? jump + '-01' : d; }
 function calItems() {
   var seen = {}, out = [];
@@ -895,11 +916,11 @@ function pcCal() {
     head += '<div class="cday' + (w === 6 ? ' sat' : w === 0 ? ' sun' : '') + (d === D.today ? ' tdy' : '') + '" style="left:' + (i * CW) + 'px;width:' + CW + 'px"><b>' + (+d.slice(8)) + '</b><small>' + WD[w] + '</small><em class="' + (free === 0 ? 'full' : '') + '">' + free + '</em></div>';
     grid += '<i class="' + (d === D.today ? 'td' : w === 6 || w === 0 ? 'we' : '') + (d.slice(8) === '01' ? ' m1' : '') + '" style="left:' + (i * CW) + 'px;width:' + CW + 'px"></i>';
   });
-  var jump = ['today'].concat(calPastMonths().filter(function (m) { return months.indexOf(m) < 0; }), months);
+  var jump = calPastMonths().filter(function (m) { return months.indexOf(m) < 0; }).concat(months);
   var cm = calMsg(start);
   var h = phead('予約カレンダー', '確認済みの予約とブロック（キャンセルは除く）。帯をクリックすると金額の内訳。日付の下の数字は空室数' + (cm ? '<br><b>' + esc(cm) + '</b>' : ''),
     '<div class="clg"><span><i class="a"></i>Airbnb</span><span><i class="b"></i>Booking.com</span><span><i class="o"></i>その他・手動</span><span><i class="x"></i>ブロック</span></div>' +
-    seg('pcj', jump.map(function (m) { return [m, m === 'today' ? '今日' : ymShort(m)]; }), PC.calJump || 'today'));
+    calNavHtml('pcj', jump, PC.calJump));
   h += '<div class="pcard"><div class="cwrap" id="cbox"><div style="width:' + (NW + W) + 'px;position:relative">' +
     '<div class="chead"><div class="ccorner" style="width:' + NW + 'px"><b id="cmonth"></b><span>空室 →</span></div><div class="cdays" style="width:' + W + 'px">' + head + '</div></div>' +
     '<div style="position:relative"><div class="cgrid" style="left:' + NW + 'px;width:' + W + 'px">' + grid + '</div>';
@@ -910,7 +931,7 @@ function pcCal() {
   box.scrollLeft = Math.max(0, dayDiff(start, tg) * CW);
   var setM = function () { var i = Math.min(n - 1, Math.max(0, Math.floor((box.scrollLeft + 4) / CW))); $('cmonth').textContent = ymLabel(dl[i].slice(0, 7)); };
   setM(); box.addEventListener('scroll', setM, { passive: true });
-  bindSeg('pcj', function (v) { PC.calJump = v; renderPC(); });
+  bindCalNav('pcj', jump, PC.calJump, function (v) { PC.calJump = v; renderPC(); });
   Array.prototype.forEach.call(box.querySelectorAll('.cb2'), function (el) { el.onclick = function () { var b = items[+el.getAttribute('data-i')]; if (b && b.k !== 'x') showBooking(b); }; });
 }
 
@@ -1699,7 +1720,9 @@ function renderCal() {
   var n = dayDiff(start, end), days = [];
   for (var i = 0; i < n; i++) days.push(addD(start, i));
   var months = []; days.forEach(function (d) { var m = d.slice(0, 7); if (months.indexOf(m) < 0) months.push(m); });
-  chips(['today'].concat(calPastMonths().filter(function (m) { return months.indexOf(m) < 0; }), months), calJump || 'today', function (m) { return m === 'today' ? '今日' : ymLabel(m); }, function (m) { calJump = m; render(); });
+  var calList = calPastMonths().filter(function (m) { return months.indexOf(m) < 0; }).concat(months);
+  $('chips').innerHTML = calNavHtml('mcj', calList, calJump); $('chips').style.display = '';
+  bindCalNav('mcj', calList, calJump, function (m) { calJump = m; render(); });
   var wide = isWide(), CW = wide ? 42 : 36, NW = wide ? 200 : 96, RH = wide ? 44 : 40, HH = 78;
   var W = n * CW;
   var occ = D.rooms.map(function () { return new Array(n).fill(false); });
